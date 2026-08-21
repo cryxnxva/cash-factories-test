@@ -6,7 +6,6 @@ so one dead feed never blocks the others.
 """
 
 import calendar
-from dataclasses import dataclass
 from datetime import UTC, datetime
 
 import feedparser
@@ -14,15 +13,9 @@ import httpx
 from loguru import logger
 
 from app.config import get_settings
+from app.models.dto import RawNewsItem
 
 _TIMEOUT_SECONDS = 20.0
-
-
-@dataclass(frozen=True, slots=True)
-class RawNewsItem:
-    title: str
-    url: str
-    published_at: datetime
 
 
 def _parse_published(entry) -> datetime | None:  # noqa: ANN001 - feedparser entry object

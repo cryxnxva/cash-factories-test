@@ -4,7 +4,6 @@ Free-tier note: explicit interval=daily is plan-restricted, but days > 90
 yields daily granularity automatically, which is what every caller needs.
 """
 
-from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
@@ -13,16 +12,7 @@ from loguru import logger
 from tenacity import RetryCallState, retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 from app.config import get_settings
-
-
-@dataclass(frozen=True, slots=True)
-class PricePoint:
-    """One closed daily candle."""
-
-    captured_at: date
-    price: Decimal
-    volume_24h: Decimal
-    market_cap: Decimal | None
+from app.models.dto import PricePoint
 
 
 def _is_retryable(exc: BaseException) -> bool:

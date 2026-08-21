@@ -1,10 +1,12 @@
 import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 import app.models  # noqa: F401 - register tables on Base.metadata
 from app.database import Base
+from app.models.coin import Coin
+from app.models.source import Source
 
 
 @event.listens_for(Engine, "connect")
@@ -27,10 +29,22 @@ def engine():
 
 @pytest.fixture
 def session(engine):
-    factory = sessionmaker(bind=engine)
+    # mirrors production SessionLocal flags (app/database.py) so tests enforce
+    # the real contract - e.g. queries not seeing pending inserts
+    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     db = factory()
     try:
         yield db
     finally:
         db.rollback()
         db.close()
+
+
+@pytest.fixture
+def seeded_ids(session: Session) -> tuple[int, int]:
+    """(source_id, coin_id) for a coingecko price source and BTC."""
+    source = Source(name="coingecko", type="price", url="https://api.coingecko.com")
+    coin = Coin(symbol="BTC", name="Bitcoin", coingecko_id="bitcoin")
+    session.add_all([source, coin])
+    session.flush()
+    return source.id, coin.id
