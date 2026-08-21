@@ -1,0 +1,16 @@
+.env
+.venv/
+.git/
+.gitignore
+.dockerignore
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+tests/
+Makefile
+PLAN.md
+graphify-out/
+__pycache__/
+*.py[cod]
