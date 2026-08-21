@@ -120,7 +120,7 @@ future-oracle/
 | captured_at | DATE | дата закрытия дневной свечи, БЕЗ времени (время загрузки — в fetched_at; сюда не писать timestamp) |
 | price | NUMERIC(20,8) | цена закрытия дня, USD |
 | volume_24h | NUMERIC(30,8) | — |
-| market_cap | NUMERIC(30,8) | — |
+| market_cap | NUMERIC(30,8) NULL | nullable: CoinGecko market_caps бывают неполными по дням/монетам |
 | fetched_at | TIMESTAMPTZ | когда реально загрузили |
 
 **UNIQUE(coin_id, source_id, captured_at)** — идемпотентность джоб. Вставка только через `INSERT ... ON CONFLICT DO NOTHING`.
