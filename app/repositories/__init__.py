@@ -15,6 +15,7 @@ from app.repositories.prediction_repo import (
     list_for_coin,
 )
 from app.repositories.price_repo import (
+    get_history,
     get_last_date,
     get_last_n,
     get_price_for_date,
@@ -24,6 +25,7 @@ from app.repositories.price_repo import (
 __all__ = [
     "add_prediction",
     "get_by_id",
+    "get_history",
     "get_last_date",
     "get_last_n",
     "get_pending_matured",

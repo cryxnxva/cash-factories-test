@@ -33,6 +33,17 @@ def upsert_prices(
     return insert_ignore(session, PriceHistory.__table__, values)
 
 
+def get_history(session: Session, coin_id: int) -> list[PriceHistory]:
+    """Full candle series for a coin, oldest first (backfill/backtest input)."""
+    return list(
+        session.scalars(
+            select(PriceHistory)
+            .where(PriceHistory.coin_id == coin_id)
+            .order_by(PriceHistory.captured_at.asc())
+        ).all()
+    )
+
+
 def get_last_n(session: Session, coin_id: int, n: int) -> list[PriceHistory]:
     """Last n closed candles for a coin, oldest first (model input order)."""
     if n <= 0:
