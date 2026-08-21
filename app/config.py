@@ -1,3 +1,4 @@
+import re
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -42,6 +43,11 @@ class Settings(BaseSettings):
             if not separator or not symbol or not coingecko_id:
                 raise ValueError(
                     f"Malformed COINS entry: {entry!r}, expected SYMBOL:coingecko_id format"
+                )
+            if not re.fullmatch(r"[a-z0-9-]+", coingecko_id):
+                # id is interpolated into an API URL path; keep it path-safe
+                raise ValueError(
+                    f"Malformed COINS entry: {entry!r}, coingecko_id must match [a-z0-9-]+"
                 )
             result[symbol] = coingecko_id
         if not result:
