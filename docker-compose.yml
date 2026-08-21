@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-future_oracle}
+      COINS: ${COINS:-BTC:bitcoin,ETH:ethereum,SOL:solana}
+      RSS_FEEDS: ${RSS_FEEDS:-https://www.coindesk.com/arc/outboundfeeds/rss/,https://cointelegraph.com/rss}
+      GLM_API_KEY: ${GLM_API_KEY:-}
+      BACKFILL_DAYS: ${BACKFILL_DAYS:-120}
+      PREDICTION_HORIZON_DAYS: ${PREDICTION_HORIZON_DAYS:-7}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-future_oracle}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${POSTGRES_DB:-future_oracle}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
