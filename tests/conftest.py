@@ -2,6 +2,7 @@ import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 import app.models  # noqa: F401 - register tables on Base.metadata
 from app.database import Base
@@ -21,7 +22,14 @@ def _enable_sqlite_foreign_keys(dbapi_connection, connection_record):
 
 @pytest.fixture
 def engine():
-    engine = create_engine("sqlite://")
+    # StaticPool shares one connection across threads: FastAPI runs sync
+    # endpoints in a threadpool, and plain in-memory sqlite gives every thread
+    # its own empty database otherwise
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
     Base.metadata.create_all(engine)
     yield engine
     engine.dispose()
