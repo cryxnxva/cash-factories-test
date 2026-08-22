@@ -21,3 +21,5 @@ graphify-out/
 # OS
 .DS_Store
 Thumbs.db
+*.db
+.playwright-mcp/
