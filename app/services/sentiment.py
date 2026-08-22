@@ -80,11 +80,15 @@ def average_sentiment(
     if now is None:
         now = datetime.now(tz=UTC)
     cutoff = now - timedelta(days=days)
-    scores = [
-        item.sentiment_score  # type: ignore[attr-defined]
-        for item in items
-        if item.published_at >= cutoff  # type: ignore[attr-defined]
-    ]
+    scores = []
+    for item in items:
+        published = item.published_at
+        # SQLite drops tzinfo on read (DateTime(timezone=True)); naive values
+        # are UTC by convention - normalize or the >= comparison raises TypeError
+        if published.tzinfo is None:
+            published = published.replace(tzinfo=UTC)
+        if published >= cutoff:
+            scores.append(item.sentiment_score)
     if len(scores) < 3:
         return None
-    return sum(scores) / len(scores)  # type: ignore[return-value]
+    return sum(scores) / len(scores)
