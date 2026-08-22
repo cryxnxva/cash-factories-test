@@ -80,7 +80,12 @@ def seed_static_data(session: Session) -> dict:
             session.flush()
         coin_ids[symbol] = coin.id
     coingecko_source_id = session.scalar(select(Source.id).where(Source.name == "coingecko"))
-    return {"source_id": coingecko_source_id, "coins": coin_ids}
+    news_source_id = session.scalar(select(Source.id).where(Source.name == "rss"))
+    return {
+        "source_id": coingecko_source_id,
+        "news_source_id": news_source_id,
+        "coins": coin_ids,
+    }
 
 
 def _rmse(errors: list[tuple[float, float]]) -> float:

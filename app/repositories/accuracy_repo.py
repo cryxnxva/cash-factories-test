@@ -42,6 +42,18 @@ def upsert_metrics(
     return metric
 
 
+def get_metric(
+    session: Session, model_name: str, coin_id: int | None
+) -> AccuracyMetric | None:
+    """One metrics row by exact key; NULL coin matches only the global row."""
+    coin_filter = (
+        AccuracyMetric.coin_id.is_(None) if coin_id is None else AccuracyMetric.coin_id == coin_id
+    )
+    return session.scalar(
+        select(AccuracyMetric).where(AccuracyMetric.model_name == model_name, coin_filter)
+    )
+
+
 def get_sigmas(session: Session, coin_id: int | None = None) -> dict[str, float]:
     """RMSE per model for one coin - the inverse-variance ensemble weights input.
 
