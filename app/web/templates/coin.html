@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ coin.symbol }} <span class="text-secondary fs-6">{{ coin.name }}</span></h1>
+  {% if last_price is not none %}
+    <span class="fs-4">{{ '%.2f'|format(last_price) }} $</span>
+  {% endif %}
+</div>
+
+{% if prediction %}
+  <div class="alert alert-light border">
+    {{ prediction.summary }}
+    {% if prediction.status != 'pending' %}
+      <hr>
+      <span class="badge bg-{% if prediction.status == 'hit' %}success{% else %}danger{% endif %}">
+        проверен: {{ prediction.status == 'hit' and 'попал' or 'промахнулся' }}
+      </span>
+      фактическая цена: {{ '%.2f'|format(prediction.actual_price) }} $
+    {% endif %}
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <div class="text-secondary small">Прогноз ({{ prediction.horizon_days }} дн.)</div>
+        <div class="fs-4 fw-bold">{{ '%.2f'|format(prediction.predicted_price) }} $</div>
+        <div class="small text-secondary">
+          {{ '%.2f'|format(prediction.interval_low) }} –
+          {{ '%.2f'|format(prediction.interval_high) }} $ (80%)
+        </div>
+      </div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <div class="text-secondary small">Уверенность</div>
+        <div class="fs-4 fw-bold">{{ '%.0f%%'|format(prediction.confidence * 100) }}</div>
+        <div class="progress" style="height:6px">
+          <div class="progress-bar" style="width: {{ (prediction.confidence * 100)|round(1) }}%"></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <div class="text-secondary small">Направление</div>
+        <div>
+          <span class="badge bg-{% if prediction.direction == 'up' %}success{% elif prediction.direction == 'down' %}danger{% else %}secondary{% endif %} fs-6">
+            {% if prediction.direction == 'up' %}рост{% elif prediction.direction == 'down' %}падение{% else %}боковик{% endif %}
+          </span>
+        </div>
+        <div class="small text-secondary mt-1">сентимент: {{ '%+.3f'|format(prediction.sentiment_adjustment * 200) }} п.п.</div>
+      </div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <div class="text-secondary small">Риск</div>
+        <div>
+          <span class="badge bg-{% if prediction.risk_level == 'LOW' %}success{% elif prediction.risk_level == 'MEDIUM' %}warning text-dark{% else %}danger{% endif %} fs-6">
+            {{ prediction.risk_level }}
+          </span>
+        </div>
+        <div class="small mt-1">{{ prediction.risk_reason }}</div>
+      </div></div>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-warning">
+    Прогнозов ещё нет. Нажмите «Сгенерировать прогноз» — ансамбль требует минимум
+    60 дневных свечей истории.
+  </div>
+{% endif %}
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <canvas id="priceChart" height="90"></canvas>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">Из чего сложился прогноз</div>
+      <div class="card-body p-0">
+        {% if prediction %}
+        <table class="table table-sm mb-0 align-middle">
+          <thead><tr><th>Модель</th><th>Прогноз, $</th><th>Вес</th><th>σ (RMSE), $</th></tr></thead>
+          <tbody>
+            {% for m in prediction.factors.get('models', []) %}
+            <tr class="{{ 'fw-bold' if m.weight == max_weight else '' }}">
+              <td>{{ m.name }}</td>
+              <td>{{ '%.2f'|format(m.forecast) }}</td>
+              <td>{{ '%.0f%%'|format(m.weight * 100) }}</td>
+              <td>{{ '%.0f'|format(m.sigma) if m.sigma else '—' }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="table-light">
+              <td>ансамбль</td>
+              <td>{{ '%.2f'|format(prediction.factors.ensemble_price) }}</td>
+              <td colspan="2" class="text-secondary small">сентимент-коррекция: {{ '%.2f%%'|format(prediction.sentiment_adjustment * 100) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        {% else %}
+        <div class="p-3 text-secondary small">Факторы появятся вместе с прогнозом.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">Новости за 7 дней ({{ news|length }})</div>
+      <div class="card-body">
+        {% for item in news %}
+          <div class="news-item {% if item.sentiment_score > 0 %}news-pos{% elif item.sentiment_score < 0 %}news-neg{% else %}news-neu{% endif %}">
+            <a href="{{ item.url }}" target="_blank" rel="noopener nofollow" class="d-block small">{{ item.title }}</a>
+            <span class="text-secondary smaller">
+              {{ item.published_at.strftime('%d.%m %H:%M') }} · сентимент {{ '%+.2f'|format(item.sentiment_score) }}
+            </span>
+          </div>
+        {% else %}
+          <p class="text-secondary small mb-0">Релевантных новостей не найдено.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if metrics %}
+<div class="card shadow-sm mt-4">
+  <div class="card-header">Точность моделей на этой монете (бэктест + живые проверки)</div>
+  <div class="card-body p-0">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Модель</th><th>MAE, $</th><th>RMSE, $</th><th>MAPE, %</th><th>Попаданий в интервал</th><th>Выборка</th></tr></thead>
+      <tbody>
+        {% for m in metrics %}
+        <tr><td>{{ m.model_name }}</td><td>{{ '%.2f'|format(m.mae) }}</td><td>{{ '%.2f'|format(m.rmse) }}</td>
+            <td>{{ '%.2f'|format(m.mape) }}</td><td>{{ '%.0f%%'|format(m.interval_hit_rate * 100) }}</td><td>{{ m.sample_size }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<p class="text-secondary smaller mt-3">Сформировано: {{ generated_at }}</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const payload = {{ chart_data | tojson }};
+  const datasets = [{
+    label: "История",
+    data: payload.prices,
+    borderColor: "#0d6efd",
+    pointRadius: 0,
+    tension: 0.15,
+  }];
+  if (payload.hasForecast) {
+    const n = payload.labels.length;
+    datasets.push({
+      label: "Верх 80%", data: payload.bandHigh,
+      borderColor: "rgba(220,53,69,.35)", borderDash: [4, 4], pointRadius: 0,
+    });
+    datasets.push({
+      label: "Низ 80%", data: payload.bandLow,
+      borderColor: "rgba(220,53,69,.35)", fill: "-1",
+      backgroundColor: "rgba(220,53,69,.12)", pointRadius: 0,
+    });
+    datasets.push({
+      label: "Прогноз", data: payload.forecastPoint,
+      showLine: true, borderColor: "#dc3545", borderWidth: 2, borderDash: [6, 4],
+      pointBackgroundColor: "#dc3545", pointRadius: 6, pointStyle: "rectRot",
+    });
+  }
+  new Chart(document.getElementById("priceChart"), {
+    type: "line",
+    data: { labels: payload.labels, datasets },
+    options: {
+      // instant draw: deterministic for screenshots and CI
+      animation: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { labels: { filter: (item) => item.text !== "Верх 80%" } } },
+      scales: {
+        y: { title: { display: true, text: "USD" } },
+        x: { ticks: { maxTicksLimit: 10 } },
+      },
+    },
+  });
+</script>
+{% endblock %}

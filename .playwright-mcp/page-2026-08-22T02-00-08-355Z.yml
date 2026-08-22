@@ -1,0 +1,142 @@
+- generic [active] [ref=f4e1]:
+  - navigation [ref=f4e2]:
+    - generic [ref=f4e3]:
+      - link "Future Oracle" [ref=f4e4] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f4e5]: Прототип прогнозирования. Не финансовая рекомендация.
+  - main [ref=f4e6]:
+    - generic [ref=f4e7]:
+      - heading "BTC BTC" [level=1] [ref=f4e8]
+      - generic [ref=f4e9]: 70887.36 $
+    - generic [ref=f4e10]: "Ансамбль из трёх моделей прогнозирует 70535.47 $ к 2026-08-29: направление - боковик, уверенность 43%. Наибольший вклад: linreg (42% веса). Риск (MEDIUM): расхождение моделей 6.0% > 3%."
+    - generic [ref=f4e11]:
+      - generic [ref=f4e14]:
+        - generic [ref=f4e15]: Прогноз (7 дн.)
+        - generic [ref=f4e16]: 70535.47 $
+        - generic [ref=f4e17]: 67451.07 – 73619.88 $ (80%)
+      - generic [ref=f4e20]:
+        - generic [ref=f4e21]: Уверенность
+        - generic [ref=f4e22]: 43%
+      - generic [ref=f4e27]:
+        - generic [ref=f4e28]: Направление
+        - generic [ref=f4e29]: боковик
+        - generic [ref=f4e31]: "сентимент: +0.000 п.п."
+      - generic [ref=f4e34]:
+        - generic [ref=f4e35]: Риск
+        - generic [ref=f4e36]: MEDIUM
+        - generic [ref=f4e38]: расхождение моделей 6.0% > 3%
+    - generic [ref=f4e42]:
+      - generic [ref=f4e44]:
+        - generic [ref=f4e45]: Из чего сложился прогноз
+        - table [ref=f4e47]:
+          - rowgroup [ref=f4e48]:
+            - row [ref=f4e49]:
+              - columnheader "Модель" [ref=f4e50]
+              - columnheader "Прогноз, $" [ref=f4e51]
+              - columnheader "Вес" [ref=f4e52]
+              - columnheader "σ (RMSE), $" [ref=f4e53]
+          - rowgroup [ref=f4e54]:
+            - row [ref=f4e55]:
+              - cell "sma" [ref=f4e56]
+              - cell "68711.70" [ref=f4e57]
+              - cell "29%" [ref=f4e58]
+              - cell "4478" [ref=f4e59]
+            - row [ref=f4e60]:
+              - cell "linreg" [ref=f4e61]
+              - cell "72950.23" [ref=f4e62]
+              - cell "42%" [ref=f4e63]
+              - cell "3730" [ref=f4e64]
+            - row [ref=f4e65]:
+              - cell "ema" [ref=f4e66]
+              - cell "68912.20" [ref=f4e67]
+              - cell "29%" [ref=f4e68]
+              - cell "4433" [ref=f4e69]
+            - row [ref=f4e70]:
+              - cell "ансамбль" [ref=f4e71]
+              - cell "70535.47" [ref=f4e72]
+              - 'cell "сентимент-коррекция: 0.00%" [ref=f4e73]'
+      - generic [ref=f4e75]:
+        - generic [ref=f4e76]: Новости за 7 дней (10)
+        - generic [ref=f4e77]:
+          - generic [ref=f4e78]:
+            - link "Bitget CEO sees Bitcoin near current levels at year-end, doubts US will buy BTC" [ref=f4e79] [cursor=pointer]:
+              - /url: https://cointelegraph.com/markets/bitget-ceo-sees-bitcoin-near-current-levels-at-year-end-doubts-us-will-buy-btc?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound
+            - text: 21.08 20:26 · сентимент +0.26
+          - generic [ref=f4e80]:
+            - link "Ray Dalio says to buy ‘a bit’ of Bitcoin amid potential debt crisis" [ref=f4e81] [cursor=pointer]:
+              - /url: https://cointelegraph.com/news/ray-dalio-buy-bitcoin-debt-crisis?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound
+            - text: 21.08 20:00 · сентимент +0.28
+          - generic [ref=f4e82]:
+            - link "Bitcoin seeks support near $77K as BTC, gold near 100-day highs" [ref=f4e83] [cursor=pointer]:
+              - /url: https://cointelegraph.com/markets/bitcoin-seeks-support-near-77k-btc-gold-100-day-highs?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound
+            - text: 21.08 19:10 · сентимент +0.00
+          - generic [ref=f4e84]:
+            - link "Bitcoin rally sends crypto stocks soaring as miners, treasury companies jump" [ref=f4e85] [cursor=pointer]:
+              - /url: https://cointelegraph.com/markets/bitcoin-rally-crypto-stocks-canaan-strive-metaplanet?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound
+            - text: 21.08 16:11 · сентимент +0.60
+          - generic [ref=f4e86]:
+            - 'link "Crypto Biz: Treasury’s ‘Not-QE’ playbook sends Bitcoin higher" [ref=f4e87] [cursor=pointer]':
+              - /url: https://cointelegraph.com/news/crypto-biz-treasurys-not-qe-playbook-sends-bitcoin-higher?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound
+            - text: 21.08 15:50 · сентимент +0.00
+          - generic [ref=f4e88]:
+            - link "Coldcard ships firmware after $114 million bitcoin theft; says AI helped catch more bugs" [ref=f4e89] [cursor=pointer]:
+              - /url: https://www.coindesk.com/tech/2026/08/21/coldcard-ships-firmware-after-usd114-million-bitcoin-theft-says-ai-helped-catch-more-bugs
+            - text: 21.08 12:10 · сентимент +0.00
+          - generic [ref=f4e90]:
+            - link "Standard Chartered wavers on $100K Bitcoin year-end call, says it may be ‘too low’" [ref=f4e91] [cursor=pointer]:
+              - /url: https://cointelegraph.com/news/standard-chartered-100k-bitcoin-2026-prediction-low?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound
+            - text: 21.08 11:58 · сентимент +0.00
+          - generic [ref=f4e92]:
+            - link "Analysts split on whether Bitcoin's surge past key levels signals a new bull run" [ref=f4e93] [cursor=pointer]:
+              - /url: https://www.coindesk.com/markets/2026/08/21/analysts-split-on-whether-bitcoin-s-surge-past-key-levels-signals-a-new-bull-run
+            - text: 21.08 11:31 · сентимент +0.26
+          - generic [ref=f4e94]:
+            - link "Bitcoin faces $80,000 test as thinner weekend liquidity looms" [ref=f4e95] [cursor=pointer]:
+              - /url: https://www.coindesk.com/daybook-us/2026/08/21/bitcoin-faces-usd80-000-test-as-thinner-weekend-liquidity-looms
+            - text: 21.08 11:26 · сентимент +0.00
+          - generic [ref=f4e96]:
+            - link "Bitcoin tops $77,000 as best week since 2023 pulls altcoins along for the ride" [ref=f4e97] [cursor=pointer]:
+              - /url: https://www.coindesk.com/markets/2026/08/21/bitcoin-tops-usd77-000-as-best-week-since-2023-pulls-altcoins-along-for-the-ride
+            - text: 21.08 10:15 · сентимент +0.00
+    - generic [ref=f4e98]:
+      - generic [ref=f4e99]: Точность моделей на этой монете (бэктест + живые проверки)
+      - table [ref=f4e101]:
+        - rowgroup [ref=f4e102]:
+          - row [ref=f4e103]:
+            - columnheader "Модель" [ref=f4e104]
+            - columnheader "MAE, $" [ref=f4e105]
+            - columnheader "RMSE, $" [ref=f4e106]
+            - columnheader "MAPE, %" [ref=f4e107]
+            - columnheader "Попаданий в интервал" [ref=f4e108]
+            - columnheader "Выборка" [ref=f4e109]
+        - rowgroup [ref=f4e110]:
+          - row [ref=f4e111]:
+            - cell "ensemble" [ref=f4e112]
+            - cell "3955.68" [ref=f4e113]
+            - cell "4156.76" [ref=f4e114]
+            - cell "5.97" [ref=f4e115]
+            - cell "43%" [ref=f4e116]
+            - cell "30" [ref=f4e117]
+          - row [ref=f4e118]:
+            - cell "sma" [ref=f4e119]
+            - cell "4334.83" [ref=f4e120]
+            - cell "4477.51" [ref=f4e121]
+            - cell "6.53" [ref=f4e122]
+            - cell "100%" [ref=f4e123]
+            - cell "30" [ref=f4e124]
+          - row [ref=f4e125]:
+            - cell "linreg" [ref=f4e126]
+            - cell "3215.32" [ref=f4e127]
+            - cell "3729.87" [ref=f4e128]
+            - cell "4.91" [ref=f4e129]
+            - cell "100%" [ref=f4e130]
+            - cell "30" [ref=f4e131]
+          - row [ref=f4e132]:
+            - cell "ema" [ref=f4e133]
+            - cell "4299.03" [ref=f4e134]
+            - cell "4432.96" [ref=f4e135]
+            - cell "6.46" [ref=f4e136]
+            - cell "94%" [ref=f4e137]
+            - cell "30" [ref=f4e138]
+    - paragraph [ref=f4e139]: "Сформировано: 22.08.2026 02:00 UTC"
+  - contentinfo [ref=f4e140]: "Данные: CoinGecko, CoinDesk/Cointelegraph RSS. Прогнозы носят демонстрационный характер; сервис не работает с реальными деньгами и не обещает доходность."

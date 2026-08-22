@@ -1,0 +1,58 @@
+- generic [active] [ref=f2e1]:
+  - navigation [ref=f2e2]:
+    - generic [ref=f2e3]:
+      - link "Future Oracle" [ref=f2e4] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f2e5]: Прототип прогнозирования. Не финансовая рекомендация.
+  - main [ref=f2e6]:
+    - heading "Отслеживаемые монеты" [level=1] [ref=f2e7]
+    - generic [ref=f2e8]:
+      - 'link "BTC боковик 70887.36 $ свеча: 2026-08-22 Прогноз на 2026-08-29 70535.47 $ Уверенность 43% Риск MEDIUM" [ref=f2e10] [cursor=pointer]':
+        - /url: /coins/BTC
+        - generic [ref=f2e12]:
+          - generic [ref=f2e13]:
+            - heading "BTC" [level=2] [ref=f2e14]
+            - generic [ref=f2e15]: боковик
+          - paragraph [ref=f2e16]: 70887.36 $
+          - paragraph [ref=f2e17]: "свеча: 2026-08-22"
+          - separator [ref=f2e18]
+          - generic [ref=f2e19]:
+            - term [ref=f2e20]: Прогноз на 2026-08-29
+            - definition [ref=f2e21]: 70535.47 $
+            - term [ref=f2e22]: Уверенность
+            - definition [ref=f2e23]: 43%
+            - term [ref=f2e24]: Риск
+            - definition [ref=f2e25]: MEDIUM
+      - 'link "ETH рост 3963.93 $ свеча: 2026-08-22 Прогноз на 2026-08-29 4093.15 $ Уверенность 63% Риск LOW" [ref=f2e27] [cursor=pointer]':
+        - /url: /coins/ETH
+        - generic [ref=f2e29]:
+          - generic [ref=f2e30]:
+            - heading "ETH" [level=2] [ref=f2e31]
+            - generic [ref=f2e32]: рост
+          - paragraph [ref=f2e33]: 3963.93 $
+          - paragraph [ref=f2e34]: "свеча: 2026-08-22"
+          - separator [ref=f2e35]
+          - generic [ref=f2e36]:
+            - term [ref=f2e37]: Прогноз на 2026-08-29
+            - definition [ref=f2e38]: 4093.15 $
+            - term [ref=f2e39]: Уверенность
+            - definition [ref=f2e40]: 63%
+            - term [ref=f2e41]: Риск
+            - definition [ref=f2e42]: LOW
+      - 'link "SOL рост 103.90 $ свеча: 2026-08-22 Прогноз на 2026-08-29 120.71 $ Уверенность 37% Риск HIGH" [ref=f2e44] [cursor=pointer]':
+        - /url: /coins/SOL
+        - generic [ref=f2e46]:
+          - generic [ref=f2e47]:
+            - heading "SOL" [level=2] [ref=f2e48]
+            - generic [ref=f2e49]: рост
+          - paragraph [ref=f2e50]: 103.90 $
+          - paragraph [ref=f2e51]: "свеча: 2026-08-22"
+          - separator [ref=f2e52]
+          - generic [ref=f2e53]:
+            - term [ref=f2e54]: Прогноз на 2026-08-29
+            - definition [ref=f2e55]: 120.71 $
+            - term [ref=f2e56]: Уверенность
+            - definition [ref=f2e57]: 37%
+            - term [ref=f2e58]: Риск
+            - definition [ref=f2e59]: HIGH
+  - contentinfo [ref=f2e60]: "Данные: CoinGecko, CoinDesk/Cointelegraph RSS. Прогнозы носят демонстрационный характер; сервис не работает с реальными деньгами и не обещает доходность."

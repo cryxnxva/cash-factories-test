@@ -7,6 +7,7 @@ from app.api.routes import accuracy, coins, health, news
 from app.jobs.scheduler import build_scheduler
 from app.logging_config import configure_logging
 from app.middleware import RequestContextMiddleware
+from app.web.routes import router as web_router
 
 configure_logging()
 
@@ -34,8 +35,5 @@ app.include_router(health.router)
 app.include_router(coins.router)
 app.include_router(news.router)
 app.include_router(accuracy.router)
-
-
-@app.get("/", summary="Service info")
-def root() -> dict[str, str]:
-    return {"service": "Future Oracle", "status": "ok"}
+app.include_router(web_router)
+# NOTE: GET / is served by the web router (dashboard page)

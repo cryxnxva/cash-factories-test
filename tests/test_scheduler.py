@@ -8,6 +8,7 @@ from sqlalchemy.orm import sessionmaker
 import app.main as app_main_module
 import app.models
 from app.config import get_settings
+from app.database import get_db
 from app.jobs.scheduler import (
     build_scheduler,
     collect_news_job,
@@ -262,9 +263,10 @@ def test_evaluate_job_resolves_and_seeds_metrics(job_factory):
 # --- lifespan wiring ---
 
 
-def test_app_lifespan_starts_and_stops_scheduler_cleanly(monkeypatch):
+def test_app_lifespan_starts_and_stops_scheduler_cleanly(engine, monkeypatch):
     # stub the scheduler: the real one binds production SessionLocal and must
-    # never run inside tests, while we still verify start/stop lifecycle
+    # never run inside tests, while we still verify start/stop lifecycle.
+    # "/" is now the dashboard, so the request also needs a sqlite session.
     started = []
 
     class _StubScheduler:
@@ -277,12 +279,24 @@ def test_app_lifespan_starts_and_stops_scheduler_cleanly(monkeypatch):
         def shutdown(self, wait=False):
             started.append("shutdown")
 
-    monkeypatch.setattr(app_main_module, "build_scheduler", lambda: _StubScheduler())
+    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
-    with TestClient(app) as client:
-        assert client.get("/").status_code == 200
-        assert started == ["start"]
-    assert started == ["start", "shutdown"]
+    def override_get_db():
+        session = factory()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    monkeypatch.setattr(app_main_module, "build_scheduler", lambda: _StubScheduler())
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with TestClient(app) as client:
+            assert client.get("/").status_code == 200
+            assert started == ["start"]
+        assert started == ["start", "shutdown"]
+    finally:
+        app.dependency_overrides.clear()
 
 
 
