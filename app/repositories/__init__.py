@@ -6,7 +6,7 @@ Note: sessions run with autoflush=False, so flush() explicitly before queries
 that must observe pending inserts.
 """
 
-from app.repositories.accuracy_repo import get_sigmas, upsert_metrics
+from app.repositories.accuracy_repo import get_metric, get_sigmas, upsert_metrics
 from app.repositories.news_repo import insert_news_if_new, recent_news
 from app.repositories.prediction_repo import (
     add_prediction,
@@ -28,6 +28,7 @@ __all__ = [
     "get_history",
     "get_last_date",
     "get_last_n",
+    "get_metric",
     "get_pending_matured",
     "get_price_for_date",
     "get_sigmas",
