@@ -285,3 +285,4 @@ def test_app_lifespan_starts_and_stops_scheduler_cleanly(monkeypatch):
     assert started == ["start", "shutdown"]
 
 
+

@@ -30,17 +30,20 @@ def insert_news_if_new(session: Session, source_id: int, items: Sequence[ScoredN
     return insert_ignore(session, NewsItem.__table__, values)
 
 
-def recent_news(session: Session, days: int = 7) -> list[NewsItem]:
+def recent_news(session: Session, days: int = 7, limit: int | None = None) -> list[NewsItem]:
     """Entries published within the trailing window, newest first.
 
     Coin filtering happens in the sentiment service (keyword match on titles),
-    so the repository stays storage-only.
+    so the repository stays storage-only. `limit` caps the result for API use.
     """
     cutoff = datetime.now(tz=UTC) - timedelta(days=days)
-    return list(
-        session.scalars(
-            select(NewsItem)
-            .where(NewsItem.published_at >= cutoff)
-            .order_by(NewsItem.published_at.desc())
-        ).all()
+    query = (
+        select(NewsItem)
+        .where(NewsItem.published_at >= cutoff)
+        .order_by(NewsItem.published_at.desc())
     )
+    if limit is not None:
+        if limit <= 0:
+            return []
+        query = query.limit(limit)
+    return list(session.scalars(query).all())

@@ -13,7 +13,6 @@ UNIQUE constraints underneath - a retried job cannot duplicate data.
 
 from contextlib import contextmanager
 from datetime import UTC, datetime
-from decimal import Decimal
 from functools import wraps
 
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -24,19 +23,16 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import get_settings
 from app.database import SessionLocal
-from app.models.dto import PricePoint, ScoredNews
-from app.models.prediction import Prediction
-from app.repositories.accuracy_repo import get_metric, get_sigmas
-from app.repositories.news_repo import insert_news_if_new, recent_news
-from app.repositories.prediction_repo import add_prediction
-from app.repositories.price_repo import get_last_n, upsert_prices
+from app.models.coin import Coin
+from app.models.dto import ScoredNews
+from app.repositories.news_repo import insert_news_if_new
+from app.repositories.price_repo import upsert_prices
 from app.services.backfill import seed_static_data
 from app.services.coingecko import fetch_daily_prices
-from app.services.evaluator import ENSEMBLE, evaluate_matured, recompute_metrics
-from app.services.predictor import TRAIN_WINDOW_DAYS, confidence_from_history, predict
+from app.services.evaluator import evaluate_matured, recompute_metrics
+from app.services.prediction_service import create_prediction_for_coin
 from app.services.rss_reader import fetch_news
-from app.services.sentiment import average_sentiment, match_coin, score_title
-from app.services.summarizer import build_summary
+from app.services.sentiment import score_title
 
 
 @contextmanager
@@ -106,14 +102,17 @@ def make_predictions_job(session_factory=SessionLocal) -> None:
     with _job_session(session_factory) as session:
         static = seed_static_data(session)
         session.commit()
-        recent_items = recent_news(session, days=7)
         for symbol in settings.tracked_coins:
             try:
-                prediction = _predict_for_coin(
-                    session, static, symbol, recent_items, settings.prediction_horizon_days, now
+                coin = session.get(Coin, static["coins"][symbol])
+                prediction = create_prediction_for_coin(
+                    session,
+                    coin=coin,
+                    horizon_days=settings.prediction_horizon_days,
+                    now=now,
                 )
                 if prediction is None:
-                    continue
+                    continue  # short history already logged by the service
                 session.commit()
                 logger.info(
                     "job make_predictions {}: {} for {} (confidence {:.0%})",
@@ -125,78 +124,6 @@ def make_predictions_job(session_factory=SessionLocal) -> None:
             except Exception:
                 session.rollback()
                 logger.exception("job make_predictions {}: failed", symbol)
-
-
-def _predict_for_coin(
-    session: Session,
-    static: dict,
-    symbol: str,
-    recent_items: list,
-    horizon_days: int,
-    now: datetime,
-) -> Prediction | None:
-    """Build and persist one ensemble forecast; None when history is short."""
-    coin_id = static["coins"][symbol]
-    rows = get_last_n(session, coin_id, TRAIN_WINDOW_DAYS)
-    if len(rows) < TRAIN_WINDOW_DAYS:
-        logger.warning(
-            "job make_predictions {}: {} candles stored, need {}, skipping",
-            symbol, len(rows), TRAIN_WINDOW_DAYS,
-        )
-        return None
-
-    price_points = [
-        PricePoint(
-            captured_at=row.captured_at,
-            price=row.price,
-            volume_24h=row.volume_24h,
-            market_cap=row.market_cap,
-        )
-        for row in rows
-    ]
-    sigmas = get_sigmas(session, coin_id)
-
-    coin_news = [item for item in recent_items if match_coin(item.title) == symbol]
-    sentiment = average_sentiment(coin_news, days=7, now=now)
-
-    ensemble_metric = get_metric(session, ENSEMBLE, coin_id)
-    confidence = confidence_from_history(
-        ensemble_metric.sample_size if ensemble_metric else 0,
-        ensemble_metric.interval_hit_rate if ensemble_metric else None,
-    )
-
-    result = predict(
-        price_points,
-        news_sentiment=sentiment,
-        model_sigmas=sigmas,
-        horizon_days=horizon_days,
-        confidence=confidence,
-        now=now,
-    )
-    factors = dict(result.factors)
-    factors["news"]["news_count_7d"] = len(coin_news)
-
-    summary = build_summary(result, symbol)
-    prediction = Prediction(
-        coin_id=coin_id,
-        created_at=now,
-        target_date=result.target_date,
-        horizon_days=result.horizon_days,
-        model_name=ENSEMBLE,
-        predicted_price=Decimal(str(result.predicted_price)),
-        interval_low=Decimal(str(result.interval_low)),
-        interval_high=Decimal(str(result.interval_high)),
-        confidence=result.confidence,
-        direction=result.direction,
-        sentiment_adjustment=result.sentiment_adjustment,
-        risk_level=result.risk_level,
-        risk_reason=result.risk_reason,
-        factors=factors,
-        summary=summary.text,
-        summary_cached=summary.llm_raw,
-    )
-    add_prediction(session, prediction)
-    return prediction
 
 
 def evaluate_predictions_job(session_factory=SessionLocal) -> None:
@@ -225,6 +152,7 @@ def build_scheduler() -> BackgroundScheduler:
         "max_instances": 1,
         "coalesce": True,
         "misfire_grace_time": 3600,
+        # dead config without a persistent jobstore; kept for future migration
         "replace_existing": True,
     }
     scheduler.add_job(

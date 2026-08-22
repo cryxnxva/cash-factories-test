@@ -66,6 +66,22 @@ def get_price_for_date(session: Session, coin_id: int, day: date) -> PriceHistor
     )
 
 
+def get_recent_prices(session: Session, coin_id: int, days: int) -> list[PriceHistory]:
+    """The `days` most recent candles, oldest first (chart data).
+
+    Deterministic count: min(days, stored) rows even when the series has gaps.
+    """
+    if days <= 0:
+        return []
+    rows = session.scalars(
+        select(PriceHistory)
+        .where(PriceHistory.coin_id == coin_id)
+        .order_by(PriceHistory.captured_at.desc())
+        .limit(days)
+    ).all()
+    return list(reversed(rows))
+
+
 def get_last_date(session: Session, coin_id: int) -> date | None:
     """Newest stored candle day - feeds the data-freshness risk trigger."""
     return session.scalar(

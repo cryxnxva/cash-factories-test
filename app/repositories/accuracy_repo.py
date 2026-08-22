@@ -54,6 +54,29 @@ def get_metric(
     )
 
 
+def list_metrics(
+    session: Session,
+    coin_id: int | None = ...,
+    model_name: str | None = None,
+) -> list[AccuracyMetric]:
+    """Metrics rows with optional filters.
+
+    coin_id uses sentinel `...` (Ellipsis): None means "only global rows",
+    Ellipsis means "any coin scope". model_name filters when provided.
+    """
+    query = select(AccuracyMetric)
+    if coin_id is not ...:
+        coin_filter = (
+            AccuracyMetric.coin_id.is_(None)
+            if coin_id is None
+            else AccuracyMetric.coin_id == coin_id
+        )
+        query = query.where(coin_filter)
+    if model_name is not None:
+        query = query.where(AccuracyMetric.model_name == model_name)
+    return list(session.scalars(query).all())
+
+
 def get_sigmas(session: Session, coin_id: int | None = None) -> dict[str, float]:
     """RMSE per model for one coin - the inverse-variance ensemble weights input.
 
