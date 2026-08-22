@@ -98,3 +98,24 @@ def test_window_boundary_is_inclusive():
         _item(0.3, hours_ago=24 * 7, now=NOW),
     ]
     assert average_sentiment(exactly_seven_days, days=7, now=NOW) == pytest.approx(0.3)
+
+
+def test_average_survives_naive_datetimes_from_sqlite(session, seeded_ids):
+    # ORM round-trip on SQLite returns naive datetimes even for
+    # DateTime(timezone=True) columns - the average must still work
+    from datetime import datetime as dt
+
+    from app.models.news_item import NewsItem
+
+    session.add_all([
+        NewsItem(source_id=seeded_ids[0], title=f"n{i}", url=f"https://e.com/{i}",
+                 published_at=dt(2026, 8, 20 - i, 12, 0), sentiment_score=0.5)
+        for i in range(3)
+    ])
+    session.flush()
+
+    result = average_sentiment(
+        session.query(NewsItem).all(), days=30,
+        now=dt(2026, 8, 21, 12, 0, tzinfo=UTC),
+    )
+    assert result == pytest.approx(0.5)

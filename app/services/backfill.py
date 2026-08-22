@@ -187,7 +187,9 @@ def _persist_backtest(session: Session, coin_id: int, points: list[BacktestPoint
             ],
             "ensemble_price": point.ensemble_price,
             "current_price": point.current_price,
-            "news": {"avg_sentiment_7d": None, "adjustment": 0.0},
+            "news": {"avg_sentiment_7d": None, "news_count_7d": 0, "adjustment": 0.0},
+            # ^ same key set as live rows (prediction_service): backtest runs
+            # before any news exists, so the sentiment path is honestly zero
             "window_days": TRAIN_WINDOW_DAYS,
             "horizon_days": horizon,
         }
